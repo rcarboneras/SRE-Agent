@@ -94,8 +94,15 @@ Under **API permissions > Add a permission > Microsoft Graph > Delegated permiss
 | `User.Read` | Required for sign-in and the signed-in user's profile. |
 | `Directory.Read.All` | Broad read baseline for this repository's directory inventory workflows, including users, groups, apps, domains, and subscribed SKUs. Not a least-privilege choice for every individual workflow. |
 | `AuditLog.Read.All` | Add for directory audit reports and sign-in activity/inactive-user analysis. Not needed for every inventory report. |
+| `offline_access` | Allows refresh-token issuance when requested during OAuth authorization, so the connector can renew access without a new interactive sign-in while the session remains valid. |
+| `openid` | OpenID Connect scope for signing users in. |
+| `profile` | OpenID Connect scope for reading the signed-in user's basic profile claims. |
 
-These are the four delegated permissions shown in the supplied permissions screenshot. They are a starting profile for the full workflow catalog, **not a guarantee that every query will be authorized**. Check the exact endpoint's permissions and supported user roles. For a narrower deployment, replace the broad directory permission with the endpoint-specific read permissions your chosen workflows require; see the [Graph permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference). For example, `/subscribedSkus` supports `LicenseAssignment.Read.All` as its least-privileged delegated permission.
+These are the seven delegated permissions shown in the working configuration below. The directory and audit permissions are a starting profile for the full workflow catalog, **not a guarantee that every query will be authorized**. Check the exact endpoint's permissions and supported user roles. For a narrower deployment, replace the broad directory permission with the endpoint-specific read permissions your chosen workflows require; see the [Graph permissions reference](https://learn.microsoft.com/en-us/graph/permissions-reference). For example, `/subscribedSkus` supports `LicenseAssignment.Read.All` as its least-privileged delegated permission.
+
+![Microsoft Entra app registration showing seven granted Microsoft Graph delegated permissions: AuditLog.Read.All, Directory.Read.All, MCP.Server.Access, offline_access, openid, profile, and User.Read.](./docs/images/delegated-permissions.png)
+
+The screenshot is an example from the supplied environment. Grant consent in your own tenant; its tenant label will differ. Configuring `offline_access` here does not by itself prove a refresh token was issued: the OAuth authorization request must include it. It also does not guarantee uninterrupted access if a session is revoked or policy requires reauthentication.
 
 1. Select **Grant admin consent for your tenant** on the app's **API permissions** page.
 2. Confirm the status shows consent granted for permissions requiring administrator consent.
@@ -277,7 +284,7 @@ If a prompt fails, report the actual blocker rather than treating missing data a
 - To update the skill, edit it in Agent Canvas, replace both files from your reviewed repository revision, retain the correct connector tool bindings, and repeat the verification steps.
 - To remove it, delete the skill and remove the connector if unused. Have an administrator review the client app's credentials, assignments, and consent before deleting a dedicated app; do not remove shared registrations blindly.
 
-The tenant-specific screenshots are intentionally not redistributed. The instructions use placeholders and public documentation instead.
+The [delegated-permissions screenshot](./docs/images/delegated-permissions.png) is included as a configuration example. Other supplied screenshots are omitted; connection values use placeholders and public documentation.
 
 ## Public references
 
